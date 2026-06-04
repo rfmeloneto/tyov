@@ -31,11 +31,11 @@ flutter:
   fonts:
     - family: Merriweather
       fonts:
-        - asset: assets/fonts/Merriweather-Regular.ttf
-        - asset: assets/fonts/Merriweather-Bold.ttf
+        - asset: lib/assets/fonts/Merriweather-Regular.ttf
+        - asset: lib/assets/fonts/Merriweather-Bold.ttf
           weight: 700
     - family: Inter
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: lib/assets/fonts/Inter-Regular.ttf
+        - asset: lib/assets/fonts/Inter-Medium.ttf
           weight: 500
