@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Tema minimalista e imersivo para leitura prolongada.
-/// Inspirado em livros antigos e diários: fundo escuro, texto cinza-claro,
-/// com serifadas para títulos (evocando tipografia de livros) e sans-serif
-/// para corpo (legibilidade digital).
 class AppTheme {
   static const Color background = Color(0xFF121212);
   static const Color surface = Color(0xFF1E1E1E);
-  static const Color primary = Color(0xFF8B0000); // Vermelho sangue escuro
+  static const Color primary = Color(0xFF8B0000);
   static const Color secondary = Color(0xFF2C2C2C);
   static const Color textPrimary = Color(0xFFE0E0E0);
   static const Color textSecondary = Color(0xFF9E9E9E);
@@ -51,14 +47,14 @@ class AppTheme {
         height: 1.5,
       ),
     ),
-  cardTheme: CardThemeData(
-  color: surface,
-  elevation: 0,
-  shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(8),
-    side: const BorderSide(color: secondary),
-  ),
-),
+    cardTheme: CardThemeData(
+      color: surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: const BorderSide(color: secondary),
+      ),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: background,
       elevation: 0,

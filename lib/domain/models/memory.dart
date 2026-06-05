@@ -4,15 +4,15 @@ import 'package:thousand_year_vampire/domain/models/experience.dart';
 /// Regra do jogo: Máximo de 5 Memories ativas. Cada Memory comporta até 3 Experiences.
 /// O Diário armazena até 4 Memories adicionais (físicas, podem ser perdidas).
 class Memory {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
-  String title; // Tema que une as Experiences
-  int slotIndex; // 0-4 para as 5 memórias ativas
-  bool isInDiary; // Se true, está no Diário (até 4 slots)
-  bool isStarred; // Se true, memória permanentemente fixada (Prompt 33b)
-  bool isForgotten; // Se true, foi riscada para dar lugar a nova
+  String title;
+  int slotIndex;
+  bool isInDiary;
+  bool isStarred;
+  bool isForgotten;
   DateTime createdAt;
-  
+
   List<Experience> experiences;
 
   Memory({

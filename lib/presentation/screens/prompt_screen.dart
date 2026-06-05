@@ -4,9 +4,6 @@ import 'package:thousand_year_vampire/core/constants/game_constants.dart';
 import 'package:thousand_year_vampire/domain/enums/character_type.dart';
 import 'package:thousand_year_vampire/presentation/providers/game_provider.dart';
 
-/// Tela de exibição do Prompt atual.
-/// Permite ao jogador ler o prompt, escrever sua Experience e Journal,
-/// e aplicar as mudanças mecânicas via botões de ação rápida.
 class PromptScreen extends StatefulWidget {
   final int promptNumber;
   final PromptEntry? entry;
@@ -36,7 +33,8 @@ class _PromptScreenState extends State<PromptScreen> {
   @override
   Widget build(BuildContext context) {
     final entry = widget.entry;
-    
+    final isEnding = GameConstants.isEndingPrompt(widget.promptNumber);
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Prompt ${widget.promptNumber}${entry?.letter ?? ''}'),
@@ -49,7 +47,6 @@ class _PromptScreenState extends State<PromptScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Caixa do Prompt
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
@@ -59,37 +56,58 @@ class _PromptScreenState extends State<PromptScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      entry?.text ?? 'Prompt não encontrado.',
+                      entry?.text ?? 'Prompt nao encontrado.',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.7),
                     ),
                   ),
+                  if (isEnding) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B0000).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: const Color(0xFFB71C1C)),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.warning, color: Color(0xFFB71C1C)),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Este eh um Prompt de FIM DE JOGO. Responda-o e sua cronica sera encerrada.',
+                              style: TextStyle(color: Color(0xFFB71C1C)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
-                  Text('SUA EXPERIÊNCIA', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
+                  Text('SUA EXPERIENCIA', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _experienceCtrl,
                     maxLines: 3,
                     decoration: const InputDecoration(
-                      hintText: 'Escreva uma única sentença evocativa em primeira pessoa...',
+                      hintText: 'Escreva uma unica sentenca evocativa em primeira pessoa...',
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Text('DIÁRIO (OPCIONAL)', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
+                  Text('DIARIO (OPCIONAL)', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _journalCtrl,
                     maxLines: 5,
                     decoration: const InputDecoration(
-                      hintText: 'Expanda sua resposta em um parágrafo...',
+                      hintText: 'Expanda sua resposta em um paragrafo...',
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          // Painel de Ações Rápidas (botões para mecânicas frequentes)
           _buildActionPanel(context),
-          // Botão Salvar
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: SizedBox(
@@ -97,12 +115,12 @@ class _PromptScreenState extends State<PromptScreen> {
               child: ElevatedButton(
                 onPressed: _isSaving ? null : _saveAndContinue,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B0000),
+                  backgroundColor: isEnding ? const Color(0xFFB71C1C) : const Color(0xFF8B0000),
                   padding: const EdgeInsets.symmetric(vertical: 18),
                 ),
                 child: _isSaving
                     ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('REGISTRAR E CONTINUAR', style: TextStyle(letterSpacing: 2)),
+                    : Text(isEnding ? 'REGISTRAR E ENCERRAR' : 'REGISTRAR E CONTINUAR', style: const TextStyle(letterSpacing: 2)),
               ),
             ),
           ),
@@ -128,7 +146,7 @@ class _PromptScreenState extends State<PromptScreen> {
             _actionChip(Icons.person_add, 'Imortal', () => _showAddCharacterDialog(context, false)),
             _actionChip(Icons.check_circle, 'Check Skill', () => _showCheckSkillDialog(context)),
             _actionChip(Icons.remove_circle, 'Perder Res.', () => _showLoseResourceDialog(context)),
-            _actionChip(Icons.book, 'Diário', () => _showMoveToDiaryDialog(context)),
+            _actionChip(Icons.book, 'Diario', () => _showMoveToDiaryDialog(context)),
           ],
         ),
       ),
@@ -151,20 +169,18 @@ class _PromptScreenState extends State<PromptScreen> {
   Future<void> _saveAndContinue() async {
     if (_experienceCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Você deve escrever uma Experience.')),
+        const SnackBar(content: Text('Voce deve escrever uma Experience.')),
       );
       return;
     }
 
     setState(() => _isSaving = true);
-    
+
     try {
       final provider = context.read<GameProvider>();
-      
-      // Salvar Experience
+
       await provider.addExperience(_experienceCtrl.text.trim());
-      
-      // Salvar Journal se houver
+
       if (_journalCtrl.text.trim().isNotEmpty) {
         await provider.saveJournalEntry(
           widget.promptNumber,
@@ -173,7 +189,6 @@ class _PromptScreenState extends State<PromptScreen> {
         );
       }
 
-      // Registrar visita ao prompt
       if (widget.entry != null) {
         await provider.recordPromptVisit(widget.entry!.letter);
       }
@@ -193,8 +208,6 @@ class _PromptScreenState extends State<PromptScreen> {
       setState(() => _isSaving = false);
     }
   }
-
-  // --- Diálogos de ação rápida ---
 
   void _showAddSkillDialog(BuildContext context) {
     final ctrl = TextEditingController();
@@ -234,7 +247,7 @@ class _PromptScreenState extends State<PromptScreen> {
             children: [
               TextField(controller: ctrl, decoration: const InputDecoration(hintText: 'Nome do Resource')),
               CheckboxListTile(
-                title: const Text('Estacionário', style: TextStyle(fontSize: 14)),
+                title: const Text('Estacionario', style: TextStyle(fontSize: 14)),
                 value: isStationary,
                 onChanged: (v) => setState(() => isStationary = v ?? false),
               ),
@@ -270,7 +283,7 @@ class _PromptScreenState extends State<PromptScreen> {
           children: [
             TextField(controller: nameCtrl, decoration: const InputDecoration(hintText: 'Nome')),
             const SizedBox(height: 8),
-            TextField(controller: descCtrl, decoration: const InputDecoration(hintText: 'Descrição')),
+            TextField(controller: descCtrl, decoration: const InputDecoration(hintText: 'Descricao')),
           ],
         ),
         actions: [
@@ -296,7 +309,7 @@ class _PromptScreenState extends State<PromptScreen> {
   void _showCheckSkillDialog(BuildContext context) {
     final provider = context.read<GameProvider>();
     final skills = provider.availableSkills.where((s) => !s.isChecked).toList();
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -323,7 +336,7 @@ class _PromptScreenState extends State<PromptScreen> {
   void _showLoseResourceDialog(BuildContext context) {
     final provider = context.read<GameProvider>();
     final resources = provider.availableResources.toList();
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -350,12 +363,12 @@ class _PromptScreenState extends State<PromptScreen> {
   void _showMoveToDiaryDialog(BuildContext context) {
     final provider = context.read<GameProvider>();
     final memories = provider.activeMemories.toList();
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('Mover para Diário'),
+        title: const Text('Mover para Diario'),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView.builder(
@@ -363,7 +376,7 @@ class _PromptScreenState extends State<PromptScreen> {
             itemCount: memories.length,
             itemBuilder: (_, i) => ListTile(
               title: Text(memories[i].title),
-              subtitle: Text('${memories[i].experiences.length} experiências'),
+              subtitle: Text('${memories[i].experiences.length} experiencias'),
               onTap: () {
                 provider.moveToDiary(memories[i].id!);
                 Navigator.pop(ctx);

@@ -1,10 +1,10 @@
 /// Rastreia quantas vezes o vampiro visitou cada entrada de um Prompt.
 /// Isso permite implementar as entradas a, b, c (1ª, 2ª, 3ª vez).
 class PromptVisit {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
   final int promptNumber;
-  final String entryLetter; // 'a', 'b', ou 'c'
+  final String entryLetter;
   DateTime createdAt;
 
   PromptVisit({

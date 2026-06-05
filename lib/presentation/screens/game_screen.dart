@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:thousand_year_vampire/core/constants/game_constants.dart';
 import 'package:thousand_year_vampire/presentation/providers/game_provider.dart';
 import 'package:thousand_year_vampire/presentation/screens/memories_screen.dart';
 import 'package:thousand_year_vampire/presentation/screens/traits_screen.dart';
 import 'package:thousand_year_vampire/presentation/screens/prompt_screen.dart';
+import 'package:thousand_year_vampire/presentation/screens/journal_screen.dart';
 
-/// Tela principal do jogo.
-/// Exibe o estado atual do vampiro, botão de rolagem e acesso às memórias/traços.
 class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
 
@@ -24,14 +22,23 @@ class GameScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.menu_book),
+            tooltip: 'Memorias',
             onPressed: () => Navigator.push(
               context, MaterialPageRoute(builder: (_) => const MemoriesScreen()),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.psychology),
+            tooltip: 'Tracos',
             onPressed: () => Navigator.push(
               context, MaterialPageRoute(builder: (_) => const TraitsScreen()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.book),
+            tooltip: 'Diario',
+            onPressed: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => const JournalScreen()),
             ),
           ),
         ],
@@ -41,26 +48,51 @@ class GameScreen extends StatelessWidget {
           final vampire = provider.currentVampire;
           if (vampire == null) return const Center(child: CircularProgressIndicator());
 
+          // Verificar fim de jogo por regras e mostrar alerta
+          if (provider.isGameOverByRules && !vampire.isGameOver) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _showGameOverDialog(context, provider, 'Sem Skills nem Resources - seu vampiro sucumbiu ao tempo');
+            });
+          }
+
           return Padding(
             padding: const EdgeInsets.all(20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Status Card
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
                       children: [
-                        _buildStatRow('Memórias Ativas', '${provider.activeMemories.length}/5'),
-                        _buildStatRow('Diário', '${provider.diaryMemories.length}/4'),
-                        _buildStatRow('Skills', '${provider.availableSkills.length}'),
+                        _buildStatRow('Memorias Ativas', '${provider.activeMemories.length}/5'),
+                        _buildStatRow('Diario', '${provider.diaryMemories.length}/4'),
+                        _buildStatRow('Skills', '${provider.availableSkills.length} (${provider.uncheckedSkills.length} unchecked)'),
                         _buildStatRow('Resources', '${provider.availableResources.length}'),
                         _buildStatRow('Mortais Vivos', '${provider.livingMortals.length}'),
                         _buildStatRow('Imortais', '${provider.livingImmortals.length}'),
                         _buildStatRow('Marks', '${vampire.marks.length}'),
                         const Divider(),
                         _buildStatRow('Prompt Atual', '#${vampire.currentPrompt}', highlight: true),
+                        if (vampire.isGameOver) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF8B0000).withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text(
+                              'A JORNADA TERMINOU',
+                              style: TextStyle(
+                                color: Color(0xFFB71C1C),
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 2,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -112,7 +144,7 @@ class GameScreen extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  'd10: ${provider.lastRoll!.d10}  −  d6: ${provider.lastRoll!.d6}',
+                  'd10: ${provider.lastRoll!.d10}  -  d6: ${provider.lastRoll!.d6}',
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 4),
@@ -130,7 +162,10 @@ class GameScreen extends StatelessWidget {
           onPressed: () async {
             final result = await provider.rollAndMove();
             if (result['gameOver'] == true) {
-              // Mostrar diálogo de fim de jogo se necessário
+              final reason = result['reason'] as String?;
+              if (context.mounted) {
+                _showGameOverDialog(context, provider, reason ?? 'A jornada chegou ao fim');
+              }
             } else {
               if (context.mounted) {
                 Navigator.push(
@@ -154,7 +189,7 @@ class GameScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'd10 − d6 = movimento',
+          'd10 - d6 = movimento',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -172,11 +207,66 @@ class GameScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Seu vampiro encontrou seu fim inevitável.',
+          'Seu vampiro encontrou seu fim inevitavel.\nExporte sua cronica no Diario.',
           style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
+        const SizedBox(height: 24),
+        ElevatedButton.icon(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const JournalScreen()),
+          ),
+          icon: const Icon(Icons.book),
+          label: const Text('VER DIARIO'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2C2C2C),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          ),
+        ),
       ],
+    );
+  }
+
+  void _showGameOverDialog(BuildContext context, GameProvider provider, String reason) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text('Fim de Jogo', textAlign: TextAlign.center),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.dark_mode, size: 48, color: Color(0xFF8B0000)),
+            const SizedBox(height: 16),
+            Text(reason, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            const Text(
+              'Sua cronica chegou ao fim. Voce pode exportar seu diario para preservar a historia.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('FECHAR'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const JournalScreen()),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF8B0000)),
+            child: const Text('EXPORTAR DIARIO'),
+          ),
+        ],
+      ),
     );
   }
 }

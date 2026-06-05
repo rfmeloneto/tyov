@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:thousand_year_vampire/presentation/providers/game_provider.dart';
 
-/// Tela consolidada de Skills, Resources, Characters e Marks.
 class TraitsScreen extends StatelessWidget {
   const TraitsScreen({super.key});
 
@@ -12,7 +11,7 @@ class TraitsScreen extends StatelessWidget {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Traços'),
+          title: const Text('Tracos'),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Skills'),

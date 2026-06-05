@@ -8,16 +8,15 @@ import 'package:thousand_year_vampire/domain/models/mark.dart';
 /// No TYOV, o vampiro é definido por 5 traços: Memories, Skills, Resources,
 /// Characters e Marks. O jogo acaba quando não há como checkar/perder Skill ou Resource.
 class Vampire {
-  int? id;
+  int? id;  // REMOVIDO 'final' - precisa ser atribuído após inserção no banco
   String name;
-  String? currentName; // Nome atual, pode mudar ao longo do tempo
-  String originStory; // Primeira Experience da primeira Memory
+  String? currentName;
+  String originStory;
   int currentPrompt;
   bool isGameOver;
   DateTime createdAt;
   DateTime updatedAt;
 
-  // Relacionamentos (não persistidos diretamente na tabela vampire)
   List<Memory> memories;
   List<Skill> skills;
   List<Resource> resources;

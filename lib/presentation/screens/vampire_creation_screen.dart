@@ -4,14 +4,6 @@ import 'package:thousand_year_vampire/domain/enums/character_type.dart';
 import 'package:thousand_year_vampire/presentation/providers/game_provider.dart';
 import 'package:thousand_year_vampire/presentation/screens/game_screen.dart';
 
-/// Wizard de criação do vampiro conforme as regras do TYOV:
-/// 1. Nome e história de origem (1ª Experience)
-/// 2. 3 Mortais relacionados
-/// 3. 3 Skills
-/// 4. 3 Resources
-/// 5. 1 Imortal (criador)
-/// 6. 1 Mark
-/// 7. 3 Experiences adicionais em Memories separadas (combinando traços)
 class VampireCreationScreen extends StatefulWidget {
   const VampireCreationScreen({super.key});
 
@@ -23,11 +15,10 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
   final _pageController = PageController();
   int _currentPage = 0;
 
-  // Dados do formulário
   final _nameCtrl = TextEditingController();
   final _originCtrl = TextEditingController();
   final _markCtrl = TextEditingController();
-  
+
   final List<TextEditingController> _skillCtrls = List.generate(3, (_) => TextEditingController());
   final List<TextEditingController> _resourceCtrls = List.generate(3, (_) => TextEditingController());
   final List<Map<String, TextEditingController>> _mortalCtrls = List.generate(
@@ -57,7 +48,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('A Criação do Vampiro'),
+        title: const Text('A Criacao do Vampiro'),
       ),
       body: PageView(
         controller: _pageController,
@@ -81,7 +72,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Quem era você em vida?', style: Theme.of(context).textTheme.headlineMedium),
+          Text('Quem era voce em vida?', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 24),
           TextField(
             controller: _nameCtrl,
@@ -92,8 +83,8 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
             controller: _originCtrl,
             maxLines: 4,
             decoration: const InputDecoration(
-              labelText: 'História de Origem (1ª Experience)',
-              hintText: 'Ex: Sou Henri, filho de Jon, nascido próximo ao Vale do Loire...',
+              labelText: 'Historia de Origem (1a Experience)',
+              hintText: 'Ex: Sou Henri, filho de Jon, nascido proximo ao Vale do Loire...',
             ),
           ),
         ],
@@ -107,9 +98,9 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Ligações Mortais', style: Theme.of(context).textTheme.headlineMedium),
+          Text('Ligacoes Mortais', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 8),
-          Text('Crie pelo menos 3 mortais importantes para você.', style: Theme.of(context).textTheme.bodyMedium),
+          Text('Crie pelo menos 3 mortais importantes para voce.', style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 24),
           ...List.generate(3, (i) => Padding(
             padding: const EdgeInsets.only(bottom: 16),
@@ -122,7 +113,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _mortalCtrls[i]['desc'],
-                  decoration: const InputDecoration(labelText: 'Descrição'),
+                  decoration: const InputDecoration(labelText: 'Descricao'),
                 ),
               ],
             ),
@@ -168,7 +159,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('A Maldição', style: Theme.of(context).textTheme.headlineMedium),
+          Text('A Maldicao', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 24),
           TextField(
             controller: _immortalNameCtrl,
@@ -178,15 +169,15 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
           TextField(
             controller: _immortalDescCtrl,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Descrição do Imortal'),
+            decoration: const InputDecoration(labelText: 'Descricao do Imortal'),
           ),
           const SizedBox(height: 32),
           TextField(
             controller: _markCtrl,
             maxLines: 3,
             decoration: const InputDecoration(
-              labelText: 'Sua Mark (sinal visível do vampirismo)',
-              hintText: 'Ex: Minha pele é gelada; Meus olhos são brancos...',
+              labelText: 'Sua Mark (sinal visivel do vampirismo)',
+              hintText: 'Ex: Minha pele eh gelada; Meus olhos sao brancos...',
             ),
           ),
         ],
@@ -202,7 +193,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
         children: [
           Text('Despertar', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 24),
-          Text('Ao confirmar, sua existência como vampiro começa no Prompt 1.', style: Theme.of(context).textTheme.bodyLarge),
+          Text('Ao confirmar, sua existencia como vampiro comeca no Prompt 1.', style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 32),
           ElevatedButton(
             onPressed: _submit,
@@ -241,7 +232,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                 ),
-                child: const Text('AVANÇAR'),
+                child: const Text('AVANCAR'),
               )
             else
               const SizedBox(width: 80),
@@ -253,8 +244,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
 
   Future<void> _submit() async {
     final provider = context.read<GameProvider>();
-    
-    // Montar dados
+
     final initialCharacters = [
       ..._mortalCtrls.map((m) => {
         'name': m['name']!.text,
@@ -268,8 +258,6 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
       },
     ];
 
-    // Criar as 5 Memories iniciais:
-    // 1 com originStory, 3 combinando traços, 1 sobre a transformação
     final initialMemories = [
       {
         'title': 'Origem',
@@ -280,16 +268,16 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
         'experiences': ['Combinei minhas Skills e Resources para sobreviver.'],
       },
       {
-        'title': 'Conexões Mortais',
-        'experiences': ['Meus mortais me ancoravam à humanidade.'],
+        'title': 'Conexoes Mortais',
+        'experiences': ['Meus mortais me ancoravam a humanidade.'],
       },
       {
         'title': 'A Queda',
-        'experiences': ['Fui traído pelo mundo que conhecia.'],
+        'experiences': ['Fui traido pelo mundo que conhecia.'],
       },
       {
         'title': 'Despertar',
-        'experiences': ['A transformação me arrancou da mortalidade.'],
+        'experiences': ['A transformacao me arrancou da mortalidade.'],
       },
     ];
 

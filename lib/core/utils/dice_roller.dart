@@ -6,16 +6,10 @@ import 'dart:math';
 class DiceRoller {
   static final Random _random = Random();
 
-  /// Rola um d10 (1-10)
   static int rollD10() => _random.nextInt(10) + 1;
-
-  /// Rola um d6 (1-6)
   static int rollD6() => _random.nextInt(6) + 1;
-
-  /// Retorna o resultado da subtração d10 - d6
   static int rollMove() => rollD10() - rollD6();
 
-  /// Rola ambos e retorna um record com os valores individuais e o movimento
   static DiceResult roll() {
     final d10 = rollD10();
     final d6 = rollD6();

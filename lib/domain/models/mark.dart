@@ -1,7 +1,7 @@
 /// Marks são indicações visíveis do estado de vampiro do personagem.
 /// São permanentes e afetam como o vampiro interage com o mundo.
 class Mark {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
   String description;
   DateTime createdAt;

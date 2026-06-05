@@ -2,11 +2,11 @@
 /// Stationary Resources não podem ser transportados (castelos, cavernas).
 /// Se não houver Resources para perder quando instruído, checka-se uma Skill.
 class Resource {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
   String name;
   bool isStationary;
-  bool isLost; // Riscado
+  bool isLost;
   DateTime createdAt;
 
   Resource({

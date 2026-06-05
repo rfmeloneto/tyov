@@ -4,8 +4,6 @@ import 'package:thousand_year_vampire/presentation/providers/game_provider.dart'
 import 'package:thousand_year_vampire/presentation/screens/vampire_creation_screen.dart';
 import 'package:thousand_year_vampire/presentation/screens/game_screen.dart';
 
-/// Tela inicial do aplicativo.
-/// Design minimalista com foco em imersão. Fundo escuro, tipografia elegante.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -49,7 +47,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 60),
                 _buildButton(
                   context,
-                  label: 'Nova Crônica',
+                  label: 'Nova Cronica',
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const VampireCreationScreen()),
@@ -71,7 +69,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  'Um jogo solitário de Tim Hutchings',
+                  'Um jogo solitario de Tim Hutchings',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.grey[600],
                     fontSize: 12,

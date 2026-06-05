@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:thousand_year_vampire/presentation/providers/game_provider.dart';
 
-/// Tela de visualização e gerenciamento das Memories.
-/// Permite ver as 5 Memories ativas e as do Diário.
 class MemoriesScreen extends StatelessWidget {
   const MemoriesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Memórias')),
+      appBar: AppBar(title: const Text('Memorias')),
       body: Consumer<GameProvider>(
         builder: (context, provider, _) {
           final active = provider.activeMemories;
@@ -19,14 +17,17 @@ class MemoriesScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('MEMÓRIAS ATIVAS', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
+              Text('MEMORIAS ATIVAS', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
               const SizedBox(height: 12),
-              ...active.map((m) => _MemoryCard(memory: m, isDiary: false)),
+              if (active.isEmpty)
+                const Text('Nenhuma memoria ativa.', style: TextStyle(color: Color(0xFF9E9E9E)))
+              else
+                ...active.map((m) => _MemoryCard(memory: m, isDiary: false)),
               const Divider(height: 40),
-              Text('DIÁRIO', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
+              Text('DIARIO', style: Theme.of(context).textTheme.bodyMedium?.copyWith(letterSpacing: 2)),
               const SizedBox(height: 12),
               if (diary.isEmpty)
-                Text('Nenhuma memória no diário.', style: Theme.of(context).textTheme.bodyMedium)
+                const Text('Nenhuma memoria no diario.', style: TextStyle(color: Color(0xFF9E9E9E)))
               else
                 ...diary.map((m) => _MemoryCard(memory: m, isDiary: true)),
             ],
@@ -38,7 +39,7 @@ class MemoriesScreen extends StatelessWidget {
 }
 
 class _MemoryCard extends StatelessWidget {
-  final dynamic memory; // Memory model
+  final dynamic memory;
   final bool isDiary;
 
   const _MemoryCard({required this.memory, required this.isDiary});
@@ -69,7 +70,7 @@ class _MemoryCard extends StatelessWidget {
             ...memory.experiences.map<Widget>((exp) => Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                '• ${exp.content}',
+                '- ${exp.content}',
                 style: const TextStyle(height: 1.5, color: Color(0xFFCCCCCC)),
               ),
             )),

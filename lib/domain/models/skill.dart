@@ -2,11 +2,11 @@
 /// Regra: Podem ser checked (usadas) ou unchecked. Se não houver unchecked Skills
 /// disponíveis quando instruído a checkar, perde-se um Resource.
 class Skill {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
   String name;
-  bool isChecked; // Checkmark no record sheet
-  bool isLost; // Riscada/perdida
+  bool isChecked;
+  bool isLost;
   DateTime createdAt;
 
   Skill({

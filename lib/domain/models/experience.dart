@@ -1,10 +1,10 @@
 /// Uma Experience é uma única sentença evocativa que descreve a resolução de um Prompt.
 /// Regra: Deve ser escrita em primeira pessoa. É a distilação de um evento.
 class Experience {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int memoryId;
   String content;
-  int orderIndex; // Ordem dentro da Memory (0, 1, 2)
+  int orderIndex;
   DateTime createdAt;
 
   Experience({

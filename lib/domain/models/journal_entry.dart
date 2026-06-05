@@ -2,11 +2,11 @@
 /// No modo Journaling, o jogador escreve parágrafos sobre cada Prompt.
 /// Memories/Experiences têm precedência sobre o journal em caso de contradição.
 class JournalEntry {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
   int promptNumber;
-  String entryText; // Texto livre do jogador
-  String experienceText; // A Experience oficial gerada
+  String entryText;
+  String experienceText;
   DateTime createdAt;
 
   JournalEntry({

@@ -4,12 +4,12 @@ import 'package:thousand_year_vampire/domain/enums/character_type.dart';
 /// Mortais morrem de velhice a cada 4-5 prompts (regra narrativa).
 /// Imortais persistem e geralmente são hostis.
 class Character {
-  int? id;
+  int? id;  // REMOVIDO 'final'
   final int vampireId;
   String name;
   String description;
   CharacterType type;
-  bool isDead; // Riscado (morto ou destruído)
+  bool isDead;
   DateTime createdAt;
 
   Character({
