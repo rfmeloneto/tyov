@@ -4,11 +4,8 @@ import 'package:thousand_year_vampire/domain/models/resource.dart';
 import 'package:thousand_year_vampire/domain/models/character.dart';
 import 'package:thousand_year_vampire/domain/models/mark.dart';
 
-/// Representa o vampiro jogador.
-/// No TYOV, o vampiro é definido por 5 traços: Memories, Skills, Resources,
-/// Characters e Marks. O jogo acaba quando não há como checkar/perder Skill ou Resource.
 class Vampire {
-  int? id;  // REMOVIDO 'final' - precisa ser atribuído após inserção no banco
+  int? id;
   String name;
   String? currentName;
   String originStory;
@@ -32,12 +29,16 @@ class Vampire {
     this.isGameOver = false,
     required this.createdAt,
     required this.updatedAt,
-    this.memories = const [],
-    this.skills = const [],
-    this.resources = const [],
-    this.characters = const [],
-    this.marks = const [],
-  });
+    List<Memory>? memories,
+    List<Skill>? skills,
+    List<Resource>? resources,
+    List<Character>? characters,
+    List<Mark>? marks,
+  })  : memories = memories ?? [],
+        skills = skills ?? [],
+        resources = resources ?? [],
+        characters = characters ?? [],
+        marks = marks ?? [];
 
   Map<String, dynamic> toMap() => {
     'id': id,

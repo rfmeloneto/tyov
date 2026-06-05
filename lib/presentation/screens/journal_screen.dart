@@ -87,7 +87,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   icon: _isExporting 
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.download),
-                  label: Text(_isExporting ? 'Exportando...' : 'Exportar Cronica'),
+                  label: Text(_isExporting ? 'Exportando...' : 'Exportar Cronica', style: const TextStyle(color: Colors.white)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF8B0000),
                     padding: const EdgeInsets.symmetric(vertical: 16),

@@ -181,10 +181,11 @@ class GameScreen extends StatelessWidget {
             }
           },
           icon: const Icon(Icons.casino),
-          label: const Text('ROLAR DADOS', style: TextStyle(letterSpacing: 2)),
+          label: const Text('ROLAR DADOS', style: TextStyle(letterSpacing: 2, color: Colors.white)),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF8B0000),
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 32),
+            
           ),
         ),
         const SizedBox(height: 12),
@@ -263,7 +264,7 @@ class GameScreen extends StatelessWidget {
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF8B0000)),
-            child: const Text('EXPORTAR DIARIO'),
+            child: const Text('EXPORTAR DIARIO', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

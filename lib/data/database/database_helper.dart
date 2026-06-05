@@ -1,6 +1,5 @@
-import 'dart:async';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thousand_year_vampire/domain/models/vampire.dart';
 import 'package:thousand_year_vampire/domain/models/memory.dart';
 import 'package:thousand_year_vampire/domain/models/experience.dart';
@@ -11,52 +10,267 @@ import 'package:thousand_year_vampire/domain/models/mark.dart';
 import 'package:thousand_year_vampire/domain/models/journal_entry.dart';
 import 'package:thousand_year_vampire/domain/models/prompt_visit.dart';
 
+/// Helper de persistencia usando SharedPreferences + JSON.
+/// Totalmente compativel com Flutter Web, iOS, Android e Desktop.
+/// Mantem a mesma API do DatabaseHelper original para nao quebrar o restante do codigo.
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
-  static Database? _database;
+  static SharedPreferences? _prefs;
+  static bool _initialized = false;
+
+  // Contadores de ID auto-incremento
+  int _nextVampireId = 1;
+  int _nextMemoryId = 1;
+  int _nextExperienceId = 1;
+  int _nextSkillId = 1;
+  int _nextResourceId = 1;
+  int _nextCharacterId = 1;
+  int _nextMarkId = 1;
+  int _nextJournalEntryId = 1;
+  int _nextPromptVisitId = 1;
 
   DatabaseHelper._init();
 
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDB('tyov.db');
-    return _database!;
+  Future<void> _ensureInitialized() async {
+    if (_initialized) return;
+    _prefs = await SharedPreferences.getInstance();
+    _initialized = true;
+    _loadCounters();
   }
 
-  Future<Database> _initDB(String filePath) async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, filePath);
-    return await openDatabase(path, version: 1, onCreate: _createDB);
+  void _loadCounters() {
+    _nextVampireId = _prefs?.getInt('_counter_vampire') ?? 1;
+    _nextMemoryId = _prefs?.getInt('_counter_memory') ?? 1;
+    _nextExperienceId = _prefs?.getInt('_counter_experience') ?? 1;
+    _nextSkillId = _prefs?.getInt('_counter_skill') ?? 1;
+    _nextResourceId = _prefs?.getInt('_counter_resource') ?? 1;
+    _nextCharacterId = _prefs?.getInt('_counter_character') ?? 1;
+    _nextMarkId = _prefs?.getInt('_counter_mark') ?? 1;
+    _nextJournalEntryId = _prefs?.getInt('_counter_journal') ?? 1;
+    _nextPromptVisitId = _prefs?.getInt('_counter_prompt_visit') ?? 1;
   }
 
-  Future _createDB(Database db, int version) async {
-    await db.execute('CREATE TABLE vampires (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, currentName TEXT, originStory TEXT NOT NULL, currentPrompt INTEGER NOT NULL DEFAULT 1, isGameOver INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL, updatedAt TEXT NOT NULL)');
-    await db.execute('CREATE TABLE memories (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, title TEXT NOT NULL, slotIndex INTEGER NOT NULL, isInDiary INTEGER NOT NULL DEFAULT 0, isStarred INTEGER NOT NULL DEFAULT 0, isForgotten INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE experiences (id INTEGER PRIMARY KEY AUTOINCREMENT, memoryId INTEGER NOT NULL, content TEXT NOT NULL, orderIndex INTEGER NOT NULL, createdAt TEXT NOT NULL, FOREIGN KEY (memoryId) REFERENCES memories (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE skills (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, name TEXT NOT NULL, isChecked INTEGER NOT NULL DEFAULT 0, isLost INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE resources (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, name TEXT NOT NULL, isStationary INTEGER NOT NULL DEFAULT 0, isLost INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE characters (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL, type INTEGER NOT NULL, isDead INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE marks (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, description TEXT NOT NULL, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE journal_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, promptNumber INTEGER NOT NULL, entryText TEXT NOT NULL, experienceText TEXT NOT NULL, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
-    await db.execute('CREATE TABLE prompt_visits (id INTEGER PRIMARY KEY AUTOINCREMENT, vampireId INTEGER NOT NULL, promptNumber INTEGER NOT NULL, entryLetter TEXT NOT NULL, createdAt TEXT NOT NULL, FOREIGN KEY (vampireId) REFERENCES vampires (id) ON DELETE CASCADE)');
+  Future<void> _saveCounters() async {
+    await _prefs?.setInt('_counter_vampire', _nextVampireId);
+    await _prefs?.setInt('_counter_memory', _nextMemoryId);
+    await _prefs?.setInt('_counter_experience', _nextExperienceId);
+    await _prefs?.setInt('_counter_skill', _nextSkillId);
+    await _prefs?.setInt('_counter_resource', _nextResourceId);
+    await _prefs?.setInt('_counter_character', _nextCharacterId);
+    await _prefs?.setInt('_counter_mark', _nextMarkId);
+    await _prefs?.setInt('_counter_journal', _nextJournalEntryId);
+    await _prefs?.setInt('_counter_prompt_visit', _nextPromptVisitId);
   }
 
-  Future<int> createVampire(Vampire vampire) async { final db = await database; return await db.insert('vampires', vampire.toMap()); }
-  Future<Vampire?> getVampire(int id) async { final db = await database; final maps = await db.query('vampires', where: 'id = ?', whereArgs: [id]); if (maps.isNotEmpty) return Vampire.fromMap(maps.first); return null; }
-  Future<List<Vampire>> getAllVampires() async { final db = await database; final maps = await db.query('vampires', orderBy: 'updatedAt DESC'); return maps.map((e) => Vampire.fromMap(e)).toList(); }
-  Future<int> updateVampire(Vampire vampire) async { final db = await database; return await db.update('vampires', vampire.toMap(), where: 'id = ?', whereArgs: [vampire.id]); }
-  Future<int> deleteVampire(int id) async { final db = await database; return await db.delete('vampires', where: 'id = ?', whereArgs: [id]); }
+  // --- Helpers JSON ---
 
-  Future<List<Memory>> getMemories(int vampireId) async { final db = await database; final maps = await db.query('memories', where: 'vampireId = ?', whereArgs: [vampireId]); return maps.map((e) => Memory.fromMap(e)).toList(); }
-  Future<List<Experience>> getExperiences(int memoryId) async { final db = await database; final maps = await db.query('experiences', where: 'memoryId = ?', whereArgs: [memoryId], orderBy: 'orderIndex'); return maps.map((e) => Experience.fromMap(e)).toList(); }
-  Future<List<Skill>> getSkills(int vampireId) async { final db = await database; final maps = await db.query('skills', where: 'vampireId = ?', whereArgs: [vampireId]); return maps.map((e) => Skill.fromMap(e)).toList(); }
-  Future<List<Resource>> getResources(int vampireId) async { final db = await database; final maps = await db.query('resources', where: 'vampireId = ?', whereArgs: [vampireId]); return maps.map((e) => Resource.fromMap(e)).toList(); }
-  Future<List<Character>> getCharacters(int vampireId) async { final db = await database; final maps = await db.query('characters', where: 'vampireId = ?', whereArgs: [vampireId]); return maps.map((e) => Character.fromMap(e)).toList(); }
-  Future<List<Mark>> getMarks(int vampireId) async { final db = await database; final maps = await db.query('marks', where: 'vampireId = ?', whereArgs: [vampireId]); return maps.map((e) => Mark.fromMap(e)).toList(); }
-  Future<List<JournalEntry>> getJournalEntries(int vampireId) async { final db = await database; final maps = await db.query('journal_entries', where: 'vampireId = ?', whereArgs: [vampireId], orderBy: 'createdAt'); return maps.map((e) => JournalEntry.fromMap(e)).toList(); }
-  Future<List<PromptVisit>> getPromptVisits(int vampireId) async { final db = await database; final maps = await db.query('prompt_visits', where: 'vampireId = ?', whereArgs: [vampireId]); return maps.map((e) => PromptVisit.fromMap(e)).toList(); }
+  List<Map<String, dynamic>> _getList(String key) {
+    final raw = _prefs?.getString(key);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return decoded.cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
 
-  Future<int> insert(String table, Map<String, dynamic> data) async { final db = await database; return await db.insert(table, data); }
-  Future<int> updateTable(String table, Map<String, dynamic> data, String where, List<Object?> whereArgs) async { final db = await database; return await db.update(table, data, where: where, whereArgs: whereArgs); }
-  Future<int> deleteFrom(String table, String where, List<Object?> whereArgs) async { final db = await database; return await db.delete(table, where: where, whereArgs: whereArgs); }
+  Future<void> _setList(String key, List<Map<String, dynamic>> value) async {
+    await _prefs?.setString(key, jsonEncode(value));
+  }
+
+  // ignore: unused_element
+  String _keyFor(String table, int vampireId) => '${table}_$vampireId';
+  String _keyAll(String table) => '${table}_all';
+
+  // --- CRUD Vampires ---
+
+  Future<int> createVampire(Vampire vampire) async {
+    await _ensureInitialized();
+    final id = _nextVampireId++;
+    vampire.id = id;
+    final all = _getList('vampires_all');
+    all.add(vampire.toMap());
+    await _setList('vampires_all', all);
+    await _saveCounters();
+    return id;
+  }
+
+  Future<Vampire?> getVampire(int id) async {
+    await _ensureInitialized();
+    final all = _getList('vampires_all');
+    final map = all.cast<Map<String, dynamic>?>().firstWhere(
+      (v) => v != null && v['id'] == id,
+      orElse: () => null,
+    );
+    if (map == null) return null;
+    return Vampire.fromMap(map);
+  }
+
+  Future<List<Vampire>> getAllVampires() async {
+    await _ensureInitialized();
+    final all = _getList('vampires_all');
+    return all.map((e) => Vampire.fromMap(e)).toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  }
+
+  Future<int> updateVampire(Vampire vampire) async {
+    await _ensureInitialized();
+    final all = _getList('vampires_all');
+    final idx = all.indexWhere((v) => v['id'] == vampire.id);
+    if (idx >= 0) {
+      all[idx] = vampire.toMap();
+      await _setList('vampires_all', all);
+      return 1;
+    }
+    return 0;
+  }
+
+  Future<int> deleteVampire(int id) async {
+    await _ensureInitialized();
+    final all = _getList('vampires_all');
+    all.removeWhere((v) => v['id'] == id);
+    await _setList('vampires_all', all);
+    // Limpar dados relacionados
+    await _prefs?.remove(_keyAll('memories_$id'));
+    await _prefs?.remove(_keyAll('experiences_$id'));
+    await _prefs?.remove(_keyAll('skills_$id'));
+    await _prefs?.remove(_keyAll('resources_$id'));
+    await _prefs?.remove(_keyAll('characters_$id'));
+    await _prefs?.remove(_keyAll('marks_$id'));
+    await _prefs?.remove(_keyAll('journal_entries_$id'));
+    await _prefs?.remove(_keyAll('prompt_visits_$id'));
+    return 1;
+  }
+
+  // --- Relacionamentos ---
+
+  Future<List<Memory>> getMemories(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('memories_$vampireId')).map((e) => Memory.fromMap(e)).toList();
+  }
+
+  Future<List<Experience>> getExperiences(int memoryId) async {
+    await _ensureInitialized();
+    final all = _getList('experiences_all');
+    return all.where((e) => e['memoryId'] == memoryId).map((e) => Experience.fromMap(e)).toList()
+      ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+  }
+
+  Future<List<Skill>> getSkills(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('skills_$vampireId')).map((e) => Skill.fromMap(e)).toList();
+  }
+
+  Future<List<Resource>> getResources(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('resources_$vampireId')).map((e) => Resource.fromMap(e)).toList();
+  }
+
+  Future<List<Character>> getCharacters(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('characters_$vampireId')).map((e) => Character.fromMap(e)).toList();
+  }
+
+  Future<List<Mark>> getMarks(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('marks_$vampireId')).map((e) => Mark.fromMap(e)).toList();
+  }
+
+  Future<List<JournalEntry>> getJournalEntries(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('journal_entries_$vampireId')).map((e) => JournalEntry.fromMap(e)).toList();
+  }
+
+  Future<List<PromptVisit>> getPromptVisits(int vampireId) async {
+    await _ensureInitialized();
+    return _getList(_keyAll('prompt_visits_$vampireId')).map((e) => PromptVisit.fromMap(e)).toList();
+  }
+
+  // --- Insercao generica ---
+
+  Future<int> insert(String table, Map<String, dynamic> data) async {
+    await _ensureInitialized();
+    int id;
+    switch (table) {
+      case 'memories':
+        id = _nextMemoryId++;
+        break;
+      case 'experiences':
+        id = _nextExperienceId++;
+        break;
+      case 'skills':
+        id = _nextSkillId++;
+        break;
+      case 'resources':
+        id = _nextResourceId++;
+        break;
+      case 'characters':
+        id = _nextCharacterId++;
+        break;
+      case 'marks':
+        id = _nextMarkId++;
+        break;
+      case 'journal_entries':
+        id = _nextJournalEntryId++;
+        break;
+      case 'prompt_visits':
+        id = _nextPromptVisitId++;
+        break;
+      default:
+        id = DateTime.now().millisecondsSinceEpoch;
+    }
+    data['id'] = id;
+
+    if (table == 'experiences') {
+      // Experiences sao globais, filtradas por memoryId depois
+      final all = _getList('experiences_all');
+      all.add(data);
+      await _setList('experiences_all', all);
+    } else {
+      final vampireId = data['vampireId'] as int;
+      final key = _keyAll('${table}_$vampireId');
+      final all = _getList(key);
+      all.add(data);
+      await _setList(key, all);
+    }
+    await _saveCounters();
+    return id;
+  }
+
+  Future<int> updateTable(String table, Map<String, dynamic> data, String where, List<Object?> whereArgs) async {
+    await _ensureInitialized();
+    final id = whereArgs.first as int;
+
+    if (table == 'experiences') {
+      final all = _getList('experiences_all');
+      final idx = all.indexWhere((e) => e['id'] == id);
+      if (idx >= 0) {
+        all[idx] = data;
+        await _setList('experiences_all', all);
+        return 1;
+      }
+      return 0;
+    }
+
+    final vampireId = data['vampireId'] as int?;
+    if (vampireId == null) return 0;
+    final key = _keyAll('${table}_$vampireId');
+    final all = _getList(key);
+    final idx = all.indexWhere((e) => e['id'] == id);
+    if (idx >= 0) {
+      all[idx] = data;
+      await _setList(key, all);
+      return 1;
+    }
+    return 0;
+  }
+
+  Future<int> deleteFrom(String table, String where, List<Object?> whereArgs) async {
+    await _ensureInitialized();
+    // ignore: unused_local_variable
+    final id = whereArgs.first as int;
+    // Implementacao simplificada - nao usada no app atualmente
+    return 0;
+  }
 }

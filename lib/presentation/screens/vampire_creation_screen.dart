@@ -201,7 +201,7 @@ class _VampireCreationScreenState extends State<VampireCreationScreen> {
               backgroundColor: const Color(0xFF8B0000),
               padding: const EdgeInsets.symmetric(vertical: 20),
             ),
-            child: const Text('ACORDAR', style: TextStyle(letterSpacing: 3)),
+            child: const Text('ACORDAR', style: TextStyle(letterSpacing: 3, color: Colors.white)),
           ),
         ],
       ),

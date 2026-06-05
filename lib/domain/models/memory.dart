@@ -1,10 +1,7 @@
 import 'package:thousand_year_vampire/domain/models/experience.dart';
 
-/// Memories são o núcleo da identidade do vampiro.
-/// Regra do jogo: Máximo de 5 Memories ativas. Cada Memory comporta até 3 Experiences.
-/// O Diário armazena até 4 Memories adicionais (físicas, podem ser perdidas).
 class Memory {
-  int? id;  // REMOVIDO 'final'
+  int? id;
   final int vampireId;
   String title;
   int slotIndex;
@@ -24,8 +21,8 @@ class Memory {
     this.isStarred = false,
     this.isForgotten = false,
     required this.createdAt,
-    this.experiences = const [],
-  });
+    List<Experience>? experiences,
+  }) : experiences = experiences ?? [];
 
   Map<String, dynamic> toMap() => {
     'id': id,

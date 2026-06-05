@@ -120,7 +120,7 @@ class _PromptScreenState extends State<PromptScreen> {
                 ),
                 child: _isSaving
                     ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(isEnding ? 'REGISTRAR E ENCERRAR' : 'REGISTRAR E CONTINUAR', style: const TextStyle(letterSpacing: 2)),
+                    : Text(isEnding ? 'REGISTRAR E ENCERRAR' : 'REGISTRAR E CONTINUAR', style: const TextStyle(letterSpacing: 2, color: Colors.white)),
               ),
             ),
           ),
